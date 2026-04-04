@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Medical RAG Chatbot</title>
+<style>
+    body { font-family: Arial, sans-serif; background-color:#f5f7fa; margin:0; padding:0; }
+    .container { max-width: 800px; margin: auto; padding: 20px; }
+    h1 { text-align: center; color:#2e7d32; }
+    #chat { border: 1px solid #ccc; border-radius: 10px; padding: 15px; height: 500px; overflow-y: scroll; background-color: #ffffff; }
+    .user-msg { background-color:#e1f5fe; padding:10px; border-radius:10px; margin:5px 0; text-align: right; }
+    .bot-msg { background-color:#e8f5e9; padding:10px; border-radius:10px; margin:5px 0; text-align: left; }
+    #input-area { display: flex; margin-top: 10px; }
+    #question { flex:1; padding:10px; border-radius:5px; border:1px solid #ccc; }
+    #ask-btn { padding:10px 15px; margin-left:5px; border:none; border-radius:5px; background-color:#2e7d32; color:white; cursor:pointer; }
+    #ask-btn:hover { background-color:#1b5e20; }
+</style>
+</head>
+<body>
+<div class="container">
+    <h1>🩺 Medical RAG Chatbot</h1>
+
+    <div id="chat"></div>
+
+    <div id="input-area">
+        <input type="text" id="question" placeholder="Ask something..." />
+        <button id="ask-btn">Ask</button>
+    </div>
+</div>
+
+<script>
+const chatDiv = document.getElementById("chat");
+const questionInput = document.getElementById("question");
+const askBtn = document.getElementById("ask-btn");
+
+// Store chat history
+let history = [];
+
+async function ask() {
+    const q = questionInput.value.trim();
+    if(!q) return;
+
+    // Show user message
+    chatDiv.innerHTML += `<div class="user-msg"><b>You:</b> ${q}</div>`;
+
+    // Scroll to bottom
+    chatDiv.scrollTop = chatDiv.scrollHeight;
+
+    questionInput.value = "";
+
+    // Call Flask API
+    try {
+        const res = await fetch("http://127.0.0.1:5000/ask", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ query: q })
+        });
+        const data = await res.json();
+        const ans = data.answer;
+
+        // Show bot message
+        chatDiv.innerHTML += `<div class="bot-msg"><b>Bot:</b> ${ans}</div>`;
+
+        // Scroll to bottom
+        chatDiv.scrollTop = chatDiv.scrollHeight;
+
+        // Save to history
+        history.push({ user: q, bot: ans });
+
+    } catch(err) {
+        console.error(err);
+        chatDiv.innerHTML += `<div class="bot-msg"><b>Bot:</b> Error connecting to server.</div>`;
+    }
+}
+
+// Button click
+askBtn.addEventListener("click", ask);
+
+// Enter key
+questionInput.addEventListener("keydown", function(e){
+    if(e.key === "Enter") ask();
+});
+</script>
+
+</body>
+</html>

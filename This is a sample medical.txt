@@ -1,0 +1,9 @@
+This is a sample medical document for testing the RAG chatbot.
+
+Diabetes:
+- Symptoms: thirst, frequent urination, fatigue
+- Treatment: lifestyle changes, medication
+
+Heart Attack:
+- Symptoms: chest pain, sweating, shortness of breath
+- Immediate Action: visit hospital urgently

@@ -1,0 +1,9 @@
+flask
+streamlit
+sentence-transformers
+langchain
+langchain-community
+faiss-cpu
+pypdf
+uvicorn
+requests
